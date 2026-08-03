@@ -1,0 +1,23 @@
+ITEM_IMAGES = {
+    "Rabada": "rabada.webp",
+    "Feijoada": "feijoada.webp",
+    "Quiabada": "quiabada.webp",
+    "Dobradinha": "dobradinha.webp",
+    "Carneiro": "carneiro.webp",
+    "Sarapatel": "sarapatel.webp",
+    "Strogonoff": "strogonoff.webp",
+    "Figado": "figado.webp",
+    "Bife acebolado": "bife_acebolado.webp",
+    "Filé de frango": "file_frango.webp",
+    "Bisteca": "bisteca.webp",
+    "Toscana": "toscana.webp",
+    "Ensopado (boi)": "ensopado_boi.webp",
+    "Ensopado (frango)": "ensopado_frango.webp",
+    "Mocofato": "mocofato.webp",
+
+    # extras / bebidas
+    "Água": "agua.webp",
+    "Coca lata": "coca_lata.webp",
+    "Bala": "bala.webp",
+    "Trident": "trident.webp",
+}

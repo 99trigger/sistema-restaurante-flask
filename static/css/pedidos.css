@@ -1,0 +1,579 @@
+:root {
+  --bg:#0b0f14;
+  --panel:#111826;
+  --panel-soft:#0f1622;
+  --border:#223047;
+  --border-soft:#2b3b56;
+  --text:#fff;
+  --muted:#9fb0c7;
+  --primary:#234a7a;
+  --primary-hover:#2d5f99;
+  --success:#235f3a;
+  --danger:#772525
+}
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  background:var(--bg);
+  font-family:Arial,Helvetica,sans-serif
+}
+button,input {
+  font:inherit
+}
+button {
+  cursor:pointer
+}
+.app-header {
+  min-height:72px;
+  padding:12px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  background:var(--panel);
+  border-bottom:1px solid var(--border)
+}
+.brand {
+  display:flex;
+  flex-direction:column
+}
+.brand strong {
+  font-size:20px
+}
+.brand span {
+  margin-top:3px;
+  color:var(--muted);
+  font-size:12px
+}
+.main-nav {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap
+}
+.main-nav a {
+  padding:10px 14px;
+  color:#dce8fa;
+  border:1px solid transparent;
+  border-radius:10px;
+  font-weight:700;
+  text-decoration:none
+}
+.main-nav a:hover,.main-nav a.active {
+  background:#19253a;
+  border-color:#304563
+}
+.page-shell {
+  width:min(1380px,calc(100% - 28px));
+  margin:0 auto;
+  padding:24px 0 40px
+}
+.page-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:18px
+}
+.eyebrow {
+  margin:0 0 5px;
+  color:#7faaf0;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.8px
+}
+.page-heading h1 {
+  margin:0;
+  font-size:30px
+}
+.page-heading p:not(.eyebrow) {
+  margin:7px 0 0;
+  color:var(--muted)
+}
+.new-order-link {
+  padding:12px 16px;
+  color:#fff;
+  background:var(--primary);
+  border:1px solid #4773a9;
+  border-radius:12px;
+  font-weight:800;
+  text-decoration:none;
+  white-space:nowrap
+}
+.new-order-link:hover {
+  background:var(--primary-hover)
+}
+.orders-toolbar {
+  margin-top:22px;
+  padding:12px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(240px,360px);
+  gap:12px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px
+}
+.filter-buttons {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap
+}
+.filter-button {
+  padding:10px 14px;
+  color:#dce8fa;
+  background:var(--panel-soft);
+  border:1px solid var(--border-soft);
+  border-radius:999px
+}
+.filter-button:hover,.filter-button.active {
+  color:#fff;
+  background:var(--primary);
+  border-color:#5a82b7
+}
+#orderSearch {
+  width:100%;
+  padding:11px 13px;
+  color:#fff;
+  background:var(--panel-soft);
+  border:1px solid var(--border-soft);
+  border-radius:11px
+}
+.orders-grid {
+  margin-top:16px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:14px
+}
+.order-card {
+  min-width:0;
+  padding:16px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px
+}
+.order-card.is-canceled {
+  opacity:.66
+}
+.order-card[hidden] {
+  display:none
+}
+.order-card-header {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px
+}
+.order-number-line {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap
+}
+.order-number-line h2 {
+  margin:0;
+  font-size:21px
+}
+.destination-badge,.status-badge,.account-badge {
+  display:inline-flex;
+  align-items:center;
+  padding:6px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:900
+}
+.destination-badge {
+  color:#d7e9ff;
+  background:#172942;
+  border:1px solid #36577e
+}
+.muted-badge {
+  color:var(--muted);
+  background:var(--panel-soft);
+  border-color:var(--border-soft)
+}
+.order-command {
+  margin:7px 0 0;
+  color:#dce8fa;
+  font-size: 18px
+}
+.status-column {
+  display:flex;
+  align-items:flex-end;
+  flex-direction:column;
+  gap:6px
+}
+.status-preparing {
+  color:#ffd889;
+  background:rgba(126,81,10,.28);
+  border:1px solid #9b6d1d
+}
+.status-ready {
+  color:#bff6cd;
+  background:rgba(35,95,58,.35);
+  border:1px solid #478c5d
+}
+.status-canceled {
+  color:#ffb0b0;
+  background:rgba(119,37,37,.35);
+  border:1px solid #984343
+}
+.status-other {
+  color:#dce8fa;
+  background:#19253a;
+  border:1px solid #304563
+}
+.account-badge {
+  color:var(--muted);
+  background:var(--panel-soft);
+  border:1px solid var(--border-soft)
+}
+.order-items  {
+  
+  max-height: 240px;
+  
+  margin-top: 14px;
+
+  border: 1px solid var(--border);
+  
+  border-radius: 12px;
+
+  overflow-x: hidden;
+  
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+  
+  scrollbar-color: #7f8792 var(--panel-soft);
+
+}
+
+.order-items::-webkit-scrollbar  {
+  
+  width: 10px;
+
+}
+
+.order-items::-webkit-scrollbar-track  {
+  
+  background: var(--panel-soft);
+
+}
+
+.order-items::-webkit-scrollbar-thumb  {
+  
+  background: #7f8792;
+  
+  border: 2px solid var(--panel-soft);
+  
+  border-radius: 999px;
+
+}
+
+.order-items::-webkit-scrollbar-thumb:hover  {
+  
+  background: #a5acb5;
+
+}
+
+.order-item {
+  padding:11px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  background:var(--panel-soft);
+  border-bottom:1px solid var(--border)
+}
+.order-item:last-child {
+  border-bottom:0
+}
+.order-item-description {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:3px
+}
+.order-item-description strong {
+  overflow-wrap:anywhere
+}
+.order-item-description strong span {
+  color:#7faaf0;
+  font-size:13px
+}
+.order-item-description small {
+  color:var(--muted);
+  overflow-wrap:anywhere
+}
+.item-subtotal {
+  white-space:nowrap
+}
+.empty-items {
+  margin:0;
+  padding:14px;
+  color:var(--muted);
+  background:var(--panel-soft)
+}
+.order-summary {
+  padding:13px 2px 2px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px
+}
+.order-summary strong {
+  font-size:22px
+}
+.order-actions {
+  margin-top:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap
+}
+.status-actions,.account-actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap
+}
+.status-actions form {
+  margin:0
+}
+.order-actions button,.order-actions a {
+  min-height:41px;
+  padding:9px 13px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  border-radius:10px;
+  font-weight:800;
+  text-decoration:none
+}
+.ready-button {
+  background:var(--success);
+  border:1px solid #478c5d
+}
+.cancel-button {
+  background:var(--danger);
+  border:1px solid #984343
+}
+.account-actions a {
+  background:var(--primary);
+  border:1px solid #4f78ab
+}
+.order-actions button:hover,.order-actions a:hover {
+  filter:brightness(1.12)
+}
+.no-orders,.no-filter-results {
+  padding:38px;
+  color:var(--muted);
+  text-align:center;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px
+}
+.no-orders {
+  grid-column:1/-1
+}
+.no-orders strong {
+  display:block;
+  color:#dce8fa
+}
+.no-orders p {
+  margin:7px 0 0
+}
+.no-filter-results {
+  margin-top:16px
+}
+.no-filter-results[hidden] {
+  display:none
+}
+@media(max-width:960px) {
+  .orders-grid {
+  grid-template-columns:1fr
+}
+
+}
+@media(max-width:760px) {
+  .app-header,.page-heading {
+  align-items:flex-start;
+  flex-direction:column
+}
+.orders-toolbar {
+  grid-template-columns:1fr
+}
+.main-nav {
+  width:100%
+}
+
+}
+@media(max-width:520px) {
+  .app-header {
+  padding:10px
+}
+.page-shell {
+  width:min(100% - 20px,1380px)
+}
+.main-nav a {
+  flex:1 1 42%;
+  text-align:center
+}
+.order-card-header,.order-actions {
+  align-items:stretch;
+  flex-direction:column
+}
+.status-column {
+  align-items:flex-start
+}
+.status-actions,.account-actions {
+  display:grid;
+  grid-template-columns:1fr 1fr
+}
+.order-actions button,.order-actions a {
+  width:100%
+}
+
+}
+
+.partial-payment-summary {
+  margin-top: -2px;
+  padding: 0 2px 4px;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.partial-payment-summary strong {
+  color: #dce8fa;
+}
+
+.partial-payment-summary span:last-child strong {
+  color: #ffd889;
+}
+
+
+/*cor badge status  */
+.account-badge.account-open {
+  color: #b9dbff;
+  background: rgba(35, 74, 122, 0.35);
+  border-color: #4f78ab;
+}
+
+.account-badge.account-pending {
+  color: #e1ccff;
+  background: rgba(91, 58, 143, 0.34);
+  border-color: #7954ad;
+}
+
+.account-badge.account-closed {         
+  color: #aebbcf;
+  background: #151e2c;
+  border-color: #33445e;
+}
+
+/* test .account-badge.account-closed
+  color: #aebbcf;
+  background: #151e2c;
+  border-color: #33445e;  */
+
+
+
+
+
+
+  /* Borda lateral conforme o status do pedido */
+.order-card {
+  border-left: 5px solid transparent;
+}
+
+/* Em preparação */
+.order-card[data-status="preparing"] {
+  border-left-color: #d89b1d;
+}
+
+/* Pronto */
+.order-card[data-status="ready"] {
+  border-left-color: #2f9e5b;
+}
+
+/* Cancelado */
+.order-card[data-status="canceled"] {
+  border-left-color: #b64242;
+}
+
+
+
+/* Conta aberta */
+.account-status.is-open {
+  color: #cce5ff;
+  background: rgba(42, 117, 190, 0.18);
+  border-color: #437fb5;
+}
+
+/* Adicional depois de um pagamento */
+.account-status.is-pending {
+  color: #eadcff;
+  background: rgba(124, 76, 180, 0.20);
+  border-color: #8b5fc0;
+}
+
+/* Conta totalmente paga */
+.account-status.is-closed {
+  color: #cbd3df;
+  background: rgba(120, 130, 145, 0.15);
+  border-color: #667080;
+}
+
+
+/* Status do pedido e da conta um pouco maiores */
+.status-badge,
+.account-badge {
+  font-size: 14px;
+  padding: 7px 12px;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+
+/* cor do novo butao */
+
+.undo-ready-button {
+  background: #805c13;
+  border: 1px solid #c1912b;
+}
+
+
+
+
+/* Conta aberta: ainda requer atenção */
+.account-badge.account-open {
+  color: #ffd889;
+  background: rgba(126, 81, 10, 0.28);
+  border-color: #9b6d1d;
+}
+
+/* Conta fechada: pagamento concluído */
+.account-badge.account-closed {
+  color: #bff6cd;
+  background: rgba(35, 95, 58, 0.35);
+  border-color: #478c5d;
+}
+
+/* Houve pagamento, mas existem itens novos */
+.account-badge.account-pending {
+  color: #eadcff;
+  background: rgba(105, 65, 155, 0.30);
+  border-color: #8056aa;
+}

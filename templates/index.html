@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Novo pedido — Albergue</title>
+
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/index.css') }}"
+  >
+
+  <script
+    src="{{ url_for('static', filename='js/index.js') }}"
+    defer
+  ></script>
+</head>
+
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <strong>ALBERGUE</strong>
+      <span>Sistema de atendimento</span>
+    </div>
+
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a class="active" href="/nova-interface">Novo pedido</a>
+      <a href="/pedidos">Pedidos</a>
+      <a href="/mesas">Mesas</a>
+      <a href="/cozinha" target="_blank" rel="noopener">Cozinha</a>
+    </nav>
+  </header>
+
+  <main class="order-layout">
+    <section class="catalog-panel">
+      <div class="catalog-header">
+        <div>
+          <p class="eyebrow">ATENDIMENTO</p>
+          <h1>Montar novo pedido</h1>
+          <p class="subtitle">
+            Adicione os itens primeiro. O atendimento pode ser definido agora ou depois.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          id="newOrderButton"
+        >
+          + Novo pedido
+        </button>
+      </div>
+
+      <div class="catalog-controls">
+        <div class="category-tabs" aria-label="Categorias">
+          <button
+            type="button"
+            class="category-button active"
+            data-category="all"
+          >
+            Todos
+          </button>
+
+          <button
+            type="button"
+            class="category-button"
+            data-category="prato"
+          >
+            Pratos
+          </button>
+
+          <button
+            type="button"
+            class="category-button"
+            data-category="extra"
+          >
+            Bebidas e extras
+          </button>
+        </div>
+
+        <label class="search-box" for="productSearch">
+          <span class="sr-only">Buscar produto</span>
+          <input
+            id="productSearch"
+            type="search"
+            placeholder="Buscar produto..."
+            autocomplete="off"
+          >
+        </label>
+      </div>
+
+      <div class="product-grid" id="productGrid">
+        {% for prato in dishes %}
+          <article
+            class="product-card"
+            data-category="prato"
+            data-name="{{ prato|lower }}"
+          >
+            <div class="product-image">
+              <img
+                src="{{ url_for('static', filename='images/items/default.webp') }}"
+                alt=""
+                onerror="this.hidden=true; this.parentElement.textContent='🍽️';"
+              >
+            </div>
+
+            <div class="product-details">
+              <strong>{{ prato }}</strong>
+              <span>R$ {{ "%.2f"|format(prices[prato]) }}</span>
+            </div>
+
+            <button
+              type="button"
+              class="add-product-button"
+              aria-label="Adicionar {{ prato }}"
+              data-kind="prato"
+              data-name="{{ prato }}"
+              data-price="{{ prices[prato] }}"
+            >
+              +
+            </button>
+          </article>
+        {% endfor %}
+
+        {% for extra in extras %}
+          <article
+            class="product-card"
+            data-category="extra"
+            data-name="{{ extra['name']|lower }}"
+          >
+            <div class="product-image">
+              <img
+                src="{{ url_for('static', filename='images/items/default.webp') }}"
+                alt=""
+                onerror="this.hidden=true; this.parentElement.textContent='🥤';"
+              >
+            </div>
+
+            <div class="product-details">
+              <strong>{{ extra["name"] }}</strong>
+              <span>R$ {{ "%.2f"|format(extra["price"]) }}</span>
+            </div>
+
+            <button
+              type="button"
+              class="add-product-button"
+              aria-label="Adicionar {{ extra['name'] }}"
+              data-kind="extra"
+              data-name="{{ extra['name'] }}"
+              data-price="{{ extra['price'] }}"
+            >
+              +
+            </button>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <aside class="draft-panel" aria-label="Pedido em montagem">
+      <div class="draft-header">
+        <div>
+          <p class="eyebrow">PEDIDO EM MONTAGEM</p>
+          <h2>Pedido atual</h2>
+        </div>
+
+        <span class="draft-count" id="draftCount">0 itens</span>
+      </div>
+
+      <div class="draft-empty" id="draftEmpty">
+        <strong>Nenhum item adicionado</strong>
+        <p>Clique no botão + de um produto para começar.</p>
+      </div>
+
+      <div class="draft-items" id="draftItems"></div>
+
+      <div class="draft-footer">
+        <div class="draft-total">
+          <span>Total</span>
+          <strong id="draftTotal">R$ 0,00</strong>
+        </div>
+
+        <div class="cash-change">
+          <label for="amountReceived">
+            Recebido
+          </label>
+
+          <input
+            id="amountReceived"
+            type="text"
+            inputmode="decimal"
+            placeholder="R$ 0,00"
+            autocomplete="off"
+          >
+
+          <span>Troco</span>
+
+          <strong id="changeAmount">
+            R$ 0,00
+          </strong>
+        </div>
+
+        <div class="order-identification">
+          <label for="orderIdentification">Comanda</label>
+
+          <input
+            id="orderIdentification"
+            type="text"
+            maxlength="200"
+            placeholder="Nome ou referência (opcional)"
+            autocomplete="off"
+          >
+        </div>
+
+        <section class="destination-section" aria-label="Destino opcional do pedido">
+          <h3>Destino opcional</h3>
+
+          <div class="destination-buttons">
+            <button type="button" id="chooseTableButton">
+              Vincular mesa
+            </button>
+
+            <button type="button" id="deliveryButton">
+              Marcar Delivery
+            </button>
+          </div>
+
+          <p class="selected-destination" id="selectedDestination">
+            Sem mesa vinculada. Você pode definir depois.
+          </p>
+        </section>
+
+        <button
+          type="button"
+          class="send-order-button"
+          id="sendOrderButton"
+          disabled
+        >
+          Enviar pedido
+        </button>
+      </div>
+    </aside>
+  </main>
+  <div
+    class="order-toast"
+    id="orderToast"
+    role="status"
+    aria-live="polite"
+    hidden
+  >
+    Pedido enviado com sucesso.
+  </div>
+
+  <dialog class="dish-modal" id="dishModal">
+    <form class="dish-form" id="dishForm">
+      <div class="dish-modal-header">
+        <div>
+          <p class="eyebrow">CONFIGURAR PRATO</p>
+          <h2 id="dishModalTitle">Prato</h2>
+        </div>
+
+        <button
+          type="button"
+          class="close-modal-button"
+          id="closeDishModal"
+          aria-label="Fechar"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="dish-form-section">
+        <label for="dishType">Tipo</label>
+
+        <select id="dishType">
+          <option value="PF">PF</option>
+          <option value="Quentinha">Quentinha</option>
+          <option value="Comercial">Comercial</option>
+        </select>
+      </div>
+
+      <div class="dish-options-grid">
+        <div class="dish-form-section">
+          <label for="dishBeans">Feijão</label>
+
+          <select id="dishBeans">
+            <option value="Tropeiro">Tropeiro</option>
+            <option value="De caldo">De caldo</option>
+            <option value="Sem feijão">Sem feijão</option>
+          </select>
+        </div>
+
+        <div class="dish-form-section">
+          <label for="dishRice">Arroz</label>
+
+          <select id="dishRice">
+            <option value="Com arroz">Com arroz</option>
+            <option value="Sem arroz">Sem arroz</option>
+          </select>
+        </div>
+
+        <div class="dish-form-section">
+          <label for="dishPasta">Macarrão</label>
+
+          <select id="dishPasta">
+            <option value="Com macarrão">Com macarrão</option>
+            <option value="Sem macarrão">Sem macarrão</option>
+          </select>
+        </div>
+
+        <div class="dish-form-section">
+          <label for="dishQuantity">Quantidade</label>
+
+          <input
+            id="dishQuantity"
+            type="number"
+            min="1"
+            value="1"
+          >
+        </div>
+      </div>
+
+      <div class="dish-form-section">
+        <label for="dishObservation">Observação da cozinha</label>
+
+        <textarea
+          id="dishObservation"
+          placeholder="Ex: sem cebola, pouco sal..."
+        ></textarea>
+      </div>
+
+      <div class="dish-price-preview">
+        <span>Preço unitário</span>
+        <strong id="dishPricePreview">R$ 0,00</strong>
+      </div>
+
+      <div class="dish-modal-actions">
+        <button
+          type="button"
+          class="modal-secondary-button"
+          id="cancelDishModal"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="modal-primary-button"
+        >
+          Adicionar ao pedido
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="table-modal" id="tableModal">
+    <div class="table-modal-content">
+      <div class="table-modal-header">
+        <div>
+          <p class="eyebrow">DESTINO DO PEDIDO</p>
+          <h2>Vincular mesa</h2>
+        </div>
+
+        <button
+          type="button"
+          class="close-table-modal"
+          id="closeTableModal"
+          aria-label="Fechar"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="table-selection-grid">
+        {% for mesa in mesas %}
+          {% set disponivel = mesa_status.get(mesa) == "Disponível" %}
+
+          <button
+            type="button"
+            class="table-option"
+            data-table="{{ mesa }}"
+            {% if not disponivel %}disabled{% endif %}
+          >
+            <strong>{{ mesa }}</strong>
+            <span>{{ mesa_status.get(mesa, "Disponível") }}</span>
+          </button>
+        {% endfor %}
+      </div>
+
+      <div class="table-modal-actions">
+        <button
+          type="button"
+          class="remove-table-selection"
+          id="clearTableSelection"
+          hidden
+        >
+          Remover vínculo
+        </button>
+
+        <button
+          type="button"
+          class="cancel-table-modal"
+          id="cancelTableModal"
+        >
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>

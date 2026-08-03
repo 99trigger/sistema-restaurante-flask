@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{{ conta_title }} — Albergue</title>
+
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/conta.css') }}"
+  >
+
+  <script
+    src="{{ url_for('static', filename='js/conta.js') }}"
+    defer
+  ></script>
+</head>
+
+<body data-account-id="{{ account_id }}">
+  <header class="account-header">
+    <div>
+      <p class="eyebrow">CONTA</p>
+      <h1>{{ page_title }}</h1>
+      {% if commandas %}
+  <div class="account-command">
+    <span>Comanda:</span>
+    <strong>{{ commandas | join(" • ") }}</strong>
+  </div>
+{% endif %}
+    </div>
+
+    <div class="header-actions">
+      <span
+        class="account-status {% if account_status == 'Aberta' %}is-open{% else %}is-closed{% endif %}"
+      >
+        {{ account_status }}
+      </span>
+
+      <a href="/pedidos">Voltar</a>
+    </div>
+  </header>
+
+  <main class="account-shell">
+    <section class="account-summary-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">RESUMO</p>
+          <h2>{{ conta_title }}</h2>
+        </div>
+
+        <span>{{ items|length }} item(ns)</span>
+      </div>
+
+      <div class="account-items">
+        {% if items %}
+          {% for item in items %}
+            <article class="account-item">
+              <div class="item-description">
+                <strong>
+                  {{ item["name"] }}
+                  {% if item["qty"] > 1 %}
+                    <span>x{{ item["qty"] }}</span>
+                  {% endif %}
+                </strong>
+
+                {% if item.get("kind") == "prato" and item.get("meta_desc") %}
+                  <small>{{ item["meta_desc"] }}</small>
+                {% else %}
+                  <small>
+                    R$ {{ money(item.get("unit_price", 0)) }} cada
+                  </small>
+                {% endif %}
+              </div>
+
+              <div class="item-value">
+                <strong>
+                  R$ {{ money(item.get("subtotal", 0)) }}
+                </strong>
+
+                {% if item.get("_can_delete") %}
+                  <form
+                    class="ajax-account-form delete-item-form"
+                    method="post"
+                    action="/conta/{{ account_id }}/delete_item/{{ item['item_id'] }}"
+                    data-confirm="Apagar este item da conta?"
+                  >
+                    <button
+                      type="submit"
+                      class="delete-item-button"
+                      aria-label="Apagar {{ item['name'] }}"
+                      title="Apagar item"
+                    >
+                      ×
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="empty-account">
+            <strong>Conta vazia</strong>
+            <p>Adicione um prato, bebida ou extra no painel ao lado.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div
+        class="account-total"
+        id="totalBox"
+        data-total="{{ total }}"
+      >
+        <span>Total</span>
+        <strong>R$ {{ money(total) }}</strong>
+      </div>
+
+      <div class="change-calculator">
+        <label for="amountReceived">Recebido</label>
+
+        <input
+          id="amountReceived"
+          type="text"
+          inputmode="decimal"
+          placeholder="R$ 0,00"
+          autocomplete="off"
+        >
+
+        <span>Troco</span>
+        <strong id="changeAmount">R$ 0,00</strong>
+      </div>
+
+      <div class="account-operation-actions">
+        {% if account_status == "Aberta" %}
+          <form
+            class="ajax-account-form"
+            method="post"
+            action="/conta/{{ account_id }}/fechar"
+            data-confirm="Confirmar o fechamento desta conta?"
+          >
+            <button type="submit" class="close-account-button">
+              Fechar conta
+            </button>
+          </form>
+        {% else %}
+          <form
+            class="ajax-account-form"
+            method="post"
+            action="/conta/{{ account_id }}/abrir"
+          >
+            <button type="submit" class="reopen-account-button">
+              Reabrir conta
+            </button>
+          </form>
+        {% endif %}
+
+        {% if account_id.startswith("mesa_") %}
+          <form
+            class="ajax-account-form"
+            method="post"
+            action="/conta/{{ account_id }}/liberar_mesa"
+            data-action="release-table"
+            data-confirm="Liberar esta mesa? Ela ficará disponível para outro pedido."
+          >
+            <button type="submit" class="release-table-button">
+              Liberar mesa
+            </button>
+          </form>
+        {% endif %}
+
+        <a class="back-button" href="/pedidos">
+          Voltar
+        </a>
+      </div>
+    </section>
+
+    <aside class="add-items-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ALTERAR CONTA</p>
+          <h2>Adicionar itens</h2>
+        </div>
+      </div>
+
+      <div class="item-tabs" role="tablist">
+        <button
+          type="button"
+          class="item-tab active"
+          data-tab="dish"
+        >
+          Prato
+        </button>
+
+        <button
+          type="button"
+          class="item-tab"
+          data-tab="extra"
+        >
+          Bebida / extra
+        </button>
+      </div>
+
+      <section class="item-form-panel" data-panel="dish">
+        <form
+          class="ajax-account-form add-item-form"
+          method="post"
+          action="/conta/{{ account_id }}/add_prato"
+        >
+          <div class="form-grid">
+            <label>
+              <span>Tipo</span>
+              <select name="tipo">
+                <option>PF</option>
+                <option>Quentinha</option>
+                <option>Comercial</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Prato</span>
+              <select name="prato">
+                {% for dish in dishes %}
+                  <option value="{{ dish }}">{{ dish }}</option>
+                {% endfor %}
+              </select>
+            </label>
+
+            <label>
+              <span>Feijão</span>
+              <select name="feijao">
+                <option value="Tropeiro">Tropeiro</option>
+                <option value="De caldo">De caldo</option>
+                <option value="Sem feijão">Sem feijão</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Arroz</span>
+              <select name="arroz">
+                <option value="Com arroz">Com arroz</option>
+                <option value="Sem arroz">Sem arroz</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Macarrão</span>
+              <select name="macarrao">
+                <option value="Com macarrão">Com macarrão</option>
+                <option value="Sem macarrão">Sem macarrão</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Quantidade</span>
+              <input
+                name="qty"
+                type="number"
+                min="1"
+                value="1"
+              >
+            </label>
+          </div>
+
+          <label class="full-field">
+            <span>Observação da cozinha</span>
+            <textarea
+              name="obs"
+              placeholder="Ex: sem cebola, pouco sal..."
+            ></textarea>
+          </label>
+
+          <button type="submit" class="add-item-button">
+            Adicionar prato
+          </button>
+        </form>
+      </section>
+
+      <section
+        class="item-form-panel"
+        data-panel="extra"
+        hidden
+      >
+        <form
+          class="ajax-account-form add-item-form"
+          method="post"
+          action="/conta/{{ account_id }}/add_extra"
+        >
+          <label class="full-field">
+            <span>Bebida ou extra</span>
+            <select name="extra_name">
+              {% for extra in extras %}
+                <option value="{{ extra['name'] }}">
+                  {{ extra["name"] }} — R$ {{ money(extra["price"]) }}
+                </option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="quantity-field">
+            <span>Quantidade</span>
+            <input
+              name="qty"
+              type="number"
+              min="1"
+              value="1"
+            >
+          </label>
+
+          <button type="submit" class="add-item-button">
+            Adicionar à conta
+          </button>
+        </form>
+      </section>
+    </aside>
+  </main>
+
+  <div
+    class="account-toast"
+    id="accountToast"
+    role="status"
+    aria-live="polite"
+    hidden
+  >
+    Conta atualizada.
+  </div>
+</body>
+</html>

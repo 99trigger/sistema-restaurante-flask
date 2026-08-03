@@ -1,0 +1,464 @@
+:root {
+  --bg: #0b0f14;
+  --panel: #111826;
+  --panel-soft: #0f1622;
+  --border: #223047;
+  --border-soft: #2b3b56;
+  --text: #ffffff;
+  --muted: #9fb0c7;
+  --primary: #234a7a;
+  --primary-hover: #2d5f99;
+  --success: #235f3a;
+  --danger: #772525;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: var(--bg);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.account-header {
+  min-height: 78px;
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.account-header h1,
+.section-heading h2 {
+  margin: 0;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #7faaf0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.header-actions a,
+.back-button {
+  min-height: 40px;
+  padding: 9px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: var(--panel-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.account-status {
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.account-status.is-open {
+  color: #ffd889;
+  background: rgba(126, 81, 10, 0.28);
+  border: 1px solid #9b6d1d;
+}
+
+.account-status.is-closed {
+  color: #bff6cd;
+  background: rgba(35, 95, 58, 0.35);
+  border: 1px solid #478c5d;
+}
+
+.account-shell {
+  width: min(1380px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 18px 0 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+  align-items: start;
+  gap: 15px;
+}
+
+.account-summary-panel,
+.add-items-panel {
+  padding: 17px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.add-items-panel {
+  position: sticky;
+  top: 14px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-heading > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.account-items {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.account-item {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--panel-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.account-item:last-child {
+  border-bottom: 0;
+}
+
+.item-description {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item-description strong {
+  overflow-wrap: anywhere;
+}
+
+.item-description strong span {
+  color: #7faaf0;
+  font-size: 13px;
+}
+
+.item-description small {
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.item-value {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.delete-item-form {
+  margin: 0;
+}
+
+.delete-item-button {
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffb0b0;
+  background: rgba(119, 37, 37, 0.42);
+  border: 1px solid #984343;
+  border-radius: 9px;
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.empty-account {
+  padding: 36px 18px;
+  color: var(--muted);
+  text-align: center;
+  background: var(--panel-soft);
+}
+
+.empty-account strong {
+  color: #dce8fa;
+}
+
+.empty-account p {
+  margin: 7px 0 0;
+}
+
+.account-total {
+  margin-top: 14px;
+  padding: 14px 2px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.account-total strong {
+  font-size: 29px;
+}
+
+.change-calculator {
+  margin-top: 13px;
+  padding-top: 13px;
+  display: grid;
+  grid-template-columns: auto minmax(110px, 1fr) auto auto;
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid var(--border);
+}
+
+.change-calculator label,
+.change-calculator > span {
+  color: #dce8fa;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.change-calculator input {
+  width: 100%;
+  min-width: 0;
+  height: 39px;
+  padding: 8px 10px;
+  color: var(--text);
+  background: var(--panel-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+}
+
+.change-calculator strong {
+  min-width: 84px;
+  text-align: right;
+}
+
+.account-operation-actions {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.account-operation-actions form {
+  margin: 0;
+}
+
+.account-operation-actions button {
+  min-height: 42px;
+  padding: 9px 14px;
+  color: #ffffff;
+  border-radius: 10px;
+  font-weight: 800;
+}
+
+.close-account-button,
+.reopen-account-button {
+  background: var(--primary);
+  border: 1px solid #4f78ab;
+}
+
+.release-table-button {
+  background: var(--danger);
+  border: 1px solid #984343;
+}
+
+.item-tabs {
+  margin-top: 14px;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  background: var(--panel-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.item-tab {
+  min-height: 40px;
+  color: #dce8fa;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-weight: 800;
+}
+
+.item-tab.active {
+  color: #ffffff;
+  background: var(--primary);
+  border-color: #5a82b7;
+}
+
+.item-form-panel {
+  margin-top: 14px;
+}
+
+.item-form-panel[hidden] {
+  display: none;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.add-item-form label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-item-form label > span {
+  color: #dce8fa;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.add-item-form select,
+.add-item-form input,
+.add-item-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  color: var(--text);
+  background: var(--panel-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+}
+
+.add-item-form textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.full-field {
+  margin-top: 10px;
+}
+
+.quantity-field {
+  width: 150px;
+  margin-top: 10px;
+}
+
+.add-item-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  color: #ffffff;
+  background: var(--primary);
+  border: 1px solid #4f78ab;
+  border-radius: 10px;
+  font-weight: 900;
+}
+
+button:hover,
+a:hover {
+  filter: brightness(1.1);
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-toast[hidden] {
+  display: none;
+}
+
+.account-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1000;
+  padding: 12px 15px;
+  color: #eaffef;
+  background: #174b2d;
+  border: 1px solid #3c8c59;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 900px) {
+  .account-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .add-items-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 540px) {
+  .account-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .change-calculator {
+    grid-template-columns: auto 1fr;
+  }
+
+  .change-calculator strong {
+    text-align: left;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-item {
+    align-items: flex-start;
+  }
+}
+
+.account-command {
+  margin-top: 6px;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.account-command strong {
+  color: #dce8fa;
+}

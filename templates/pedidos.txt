@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedidos — Albergue</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pedidos.css') }}">
+  <script src="{{ url_for('static', filename='js/pedidos.js') }}" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <strong>ALBERGUE</strong>
+      <span>Sistema de atendimento</span>
+    </div>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a href="/nova-interface">Novo pedido</a>
+      <a class="active" href="/pedidos">Pedidos</a>
+      <a href="/">Interface atual</a>
+      <a href="/mesas">Mesas</a>
+      <a href="/cozinha" target="_blank" rel="noopener">Cozinha</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">ATENDIMENTO</p>
+        <h1>Pedidos enviados</h1>
+        <p>Acompanhe preparação, destino e conta em um só lugar.</p>
+      </div>
+      <a class="new-order-link" href="/nova-interface">+ Novo pedido</a>
+    </section>
+
+    <section class="orders-toolbar" aria-label="Filtros dos pedidos">
+      <div class="filter-buttons">
+        <button type="button" class="filter-button active" data-filter="all">Todos</button>
+        <button type="button" class="filter-button" data-filter="preparing">Em preparação</button>
+        <button type="button" class="filter-button" data-filter="ready">Prontos</button>
+        <button type="button" class="filter-button" data-filter="canceled">Cancelados</button>
+      </div>
+      <input id="orderSearch" type="search" placeholder="Buscar pedido ou comanda..." autocomplete="off">
+    </section>
+
+    <section class="orders-grid" id="ordersGrid">
+      {% for pedido in pedidos %}
+        {% set status_key = "preparing" if pedido["status"] == "Em preparação" else "ready" if pedido["status"] == "Pronto" else "canceled" if pedido["status"] == "Cancelado" else "other" %}
+        <article class="order-card {% if pedido['status'] == 'Cancelado' %}is-canceled{% endif %}"
+                 data-status="{{ status_key }}"
+                 data-search="pedido {{ pedido['id'] }} {{ pedido.get('obs_atendimento', '')|lower }} {{ pedido.get('mesa_label', '')|lower }} {{ pedido.get('direct_label', '')|lower }}">
+          <header class="order-card-header">
+            <div>
+              <div class="order-number-line">
+                <h2>Pedido {{ pedido["id"] }}</h2>
+                {% if pedido.get("mesa_label") %}
+                  <span class="destination-badge">{{ pedido["mesa_label"] }}</span>
+                {% elif pedido.get("direct_label") %}
+                  <span class="destination-badge">{{ pedido["direct_label"] }}</span>
+                {% else %}
+                  <span class="destination-badge muted-badge">Sem destino</span>
+                {% endif %}
+              </div>
+              {% if pedido.get("obs_atendimento") %}
+                <p class="order-command">{{ pedido["obs_atendimento"] }}</p>
+              {% endif %}
+            </div>
+            <div class="status-column">
+              <span class="status-badge status-{{ status_key }}">{{ pedido["status"] }}</span>
+              <span class="account-badge">Conta {{ pedido.get("conta_status", "Aberta")|lower }}</span>
+            </div>
+          </header>
+
+          <div class="order-items">
+            {% if pedido["_items"] %}
+              {% for item in pedido["_items"] %}
+                <div class="order-item">
+                  <div class="order-item-description">
+                    <strong>{{ item["name"] }}{% if item["qty"] > 1 %} <span>x{{ item["qty"] }}</span>{% endif %}</strong>
+                    {% if item.get("kind") == "prato" %}
+                      {% if item.get("meta", {}).get("tipo") %}<small>{{ item["meta"]["tipo"] }}</small>{% endif %}
+                      {% if item.get("meta_desc") %}<small>{{ item["meta_desc"] }}</small>{% endif %}
+                    {% else %}
+                      <small>Bebida / extra</small>
+                    {% endif %}
+                  </div>
+                  <strong class="item-subtotal">R$ {{ money(item.get("subtotal", 0)) }}</strong>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p class="empty-items">Nenhum item disponível na conta.</p>
+            {% endif %}
+          </div>
+
+          <div class="order-summary"><span>Total</span><strong>R$ {{ money(pedido["_total"]) }}</strong></div>
+
+          <footer class="order-actions">
+            <div class="status-actions">
+              {% if pedido["status"] == "Em preparação" %}
+                <form class="status-form" method="post" action="/update_status">
+                  <input type="hidden" name="id" value="{{ pedido['id'] }}">
+                  <input type="hidden" name="status" value="Pronto">
+                  <button class="ready-button" type="submit">Marcar pronto</button>
+                </form>
+              {% endif %}
+              {% if pedido["status"] != "Cancelado" %}
+                <form class="status-form" method="post" action="/update_status">
+                  <input type="hidden" name="id" value="{{ pedido['id'] }}">
+                  <input type="hidden" name="status" value="Cancelado">
+                  <button class="cancel-button" type="submit">Cancelar</button>
+                </form>
+              {% endif %}
+            </div>
+            <div class="account-actions">
+              {% if pedido.get("account_id") %}<a href="/conta/{{ pedido['account_id'] }}"> Conta </a>{% endif %}
+              {% if pedido["status"] != "Cancelado" %}<a href="/mesas?order_id={{ pedido['id'] }}">Vincular mesa</a>{% endif %}
+            </div>
+          </footer>
+        </article>
+      {% else %}
+        <div class="no-orders"><strong>Nenhum pedido enviado</strong><p>Os novos pedidos aparecerão aqui.</p></div>
+      {% endfor %}
+    </section>
+
+    <div class="no-filter-results" id="noFilterResults" hidden>Nenhum pedido corresponde ao filtro.</div>
+  </main>
+</body>
+</html>
