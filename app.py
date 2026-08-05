@@ -10,6 +10,8 @@ from flask import (
 import os
 import json
 
+from persistence import load_state, save_state
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(
@@ -40,6 +42,23 @@ def new_item_id() -> int:
 
 # contas: account_id -> {status: "Aberta"/"Fechada", orders:[ids], items:[]}
 accounts = {}
+saved_state = load_state()
+
+if saved_state is not None:
+    orders = saved_state["orders"]
+    accounts = saved_state["accounts"]
+    next_id = saved_state["next_id"]
+    next_item_id = saved_state["next_item_id"]
+    kitchen_seq = saved_state["kitchen_seq"]
+
+def persist_current_state():
+    save_state(
+        orders,
+        accounts,
+        next_id,
+        next_item_id,
+        kitchen_seq,
+    )
 
 DISHES = [
     "Rabada",
@@ -2698,6 +2717,8 @@ def teste_novo_pedido():
     for item in prepared_items:
         item["order_id"] = pid
         add_item_to_account(account_id, item)
+
+    persist_current_state()
 
     return {
         "ok": True,
