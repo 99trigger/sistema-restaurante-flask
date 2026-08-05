@@ -90,19 +90,47 @@
       </div>
 
       <div class="product-grid" id="productGrid">
+        {% set dish_images = {
+        "Rabada": "rabada.png",
+        "Feijoada": "feijoada.png",
+        "Quiabada": "quiabada.png",
+        "Dobradinha":"dobradinha.png",
+        "Carneiro": "carneiro.png",
+        "Sarapatel":"sarapatel.png",
+        "Strogonoff": "strogonoff.png",
+        "Figado": "figado.png",
+        "Bife acebolado": "bife_acebolado.png",
+        "File de frango":"file_de_frango.png",
+        "Bisteca": "bisteca.png",
+        "Toscana": "toscana.png",
+        "Ensopado (boi)": "ensopado_de_boi.png",
+        "Ensopado (frango)": "ensopado_de_frango.png",
+        "Mocofato": "mocofato.png",
+        "Coxa-Sobrecoxa": "coxa_sobrecoxa.png",
+        "Caruru": "caruru.png",
+        "Moqueca de peixe": "moqueca_de_peixe.png",
+        "Peixe frito": "peixe_frito.png",
+        "Bife ao molho": "bife_ao_molho.png"
+} %}
+
+
         {% for prato in dishes %}
-          <article
-            class="product-card"
-            data-category="prato"
-            data-name="{{ prato|lower }}"
-          >
-            <div class="product-image">
-              <img
-                src="{{ url_for('static', filename='images/items/default.webp') }}"
-                alt=""
-                onerror="this.hidden=true; this.parentElement.textContent='🍽️';"
-              >
-            </div>
+  <article
+    class="product-card"
+    data-category="prato"
+    data-name="{{ prato|lower }}"
+  >
+    <div class="product-image">
+      <img
+        src="{{ url_for(
+          'static',
+          filename='images/items/' ~
+            dish_images.get(prato, 'default.webp')
+        ) }}"
+        alt="{{ prato }}"
+        onerror="this.hidden=true; this.parentElement.textContent='🍽️';"
+      >
+    </div>
 
             <div class="product-details">
               <strong>{{ prato }}</strong>
@@ -122,24 +150,102 @@
           </article>
         {% endfor %}
 
-        {% for extra in extras %}
-          <article
-            class="product-card"
-            data-category="extra"
-            data-name="{{ extra['name']|lower }}"
-          >
-            <div class="product-image">
-              <img
-                src="{{ url_for('static', filename='images/items/default.webp') }}"
-                alt=""
-                onerror="this.hidden=true; this.parentElement.textContent='🥤';"
-              >
-            </div>
 
-            <div class="product-details">
-              <strong>{{ extra["name"] }}</strong>
-              <span>R$ {{ "%.2f"|format(extra["price"]) }}</span>
-            </div>
+        {% set extras_images = {
+  "Bala": "bala.png",
+  "Bom-bom Serenata": "bom_bom.png",
+  "Pé de moça": "pe_de_moca.png",
+  "Paçoca / Nego Bom": "pacoca.png",
+
+  "Halls": "halls.png",
+  "Trident": "trident.png",
+
+  "Cocada-Subauma": "cocada_subauma.png",
+  "Doce de amendoin": "doce_de_amendoin.png",
+  "Copo de amendoim": "doce_de_amendoin.png",
+
+  "Picolé": "picole.png",
+
+  "Sorvete": "sorvete.png",
+
+  "Gelo saborizado": "gelo_saborizado.png",
+
+  "Água": "agua.png",
+  "Água c/ gas": "agua.png",
+  "Sprite Lemon Fresh (lata 510ml)": "sprite.png", 
+  "H2O (garrafa 500ml)": "h2o.png",
+
+  "Suco da casa (500ml)": "suco.png",
+  "Suco da casa (1L)": "suco.png",
+  
+  "Del Valle": "del_valle.png",
+
+  "Refrigerante (lata 350ml)": "refrigerante.png",
+  "Refrigerante (1 L)": "refrigerante.png",
+
+  "Amstel (lata 350ml)": "amstel.png",
+  "Amstel (lata 260ml)": "amstel.png",
+  "Amstel (600ml)": "amstel.png",
+
+  "Brahma (lata 350ml)": "brahma.png",
+  "Brahma (600ml)": "brahma.png",
+
+  "Devassa (600ml)": "devassa.png",
+
+  "Malzbier (lata 350ml)": "malzbier.png",
+
+  "Itaipava (lata 350ml)": "itaipava.png",
+  "Itaipava Premium (lata 350ml)": "itaipava.png",
+  "Itaipava (600ml)": "itaipava.png",
+
+  "Original (600ml)": "original.png",
+
+  "Spatten (600ml)": "spaten.png",
+  
+  "Stella (600ml)": "stella.png",
+  "Stella Long (330ml)": "stella.png",
+
+  "Heineken lata (250ml)": "heineken(330ml).png",
+  "Heineken Long (330ml)": "heineken(330ml).png",
+  "Heineken (600ml)": "heineken(600ml).png",
+
+  "Corona (330ml)": "corona.png",
+
+  "Eisenbahn (355ml)": "eisenbahn.png",
+
+  "Ice cabaré (275ml)": "ice_cabare.png",
+
+  "RedBull (250ml)": "redbull.png",
+
+  "Monster (250ml)": "monster.png"
+
+} %}
+
+{% for extra in extras %}
+  <article
+    class="product-card"
+    data-category="extra"
+    data-name="{{ extra['name']|lower }}"
+  >
+    <div class="product-image">
+      <img
+        src="{{ url_for(
+          'static',
+          filename='images/items/' ~
+            extras_images.get(
+              extra['name'],
+              'default.webp'
+            )
+        ) }}"
+        alt="{{ extra['name'] }}"
+        onerror="this.hidden=true; this.parentElement.textContent='🥤';"
+      >
+    </div>
+
+    <div class="product-details">
+      <strong>{{ extra["name"] }}</strong>
+      <span>R$ {{ "%.2f"|format(extra["price"]) }}</span>
+    </div>
 
             <button
               type="button"
