@@ -1399,7 +1399,7 @@ def index():
 
 
 
-@app.route("/add", methods=["POST"])
+@app.route("/add", methods=["POST"]) #legado
 def add():
     global next_id
     import json
@@ -1945,6 +1945,8 @@ def conta_add_extra(account_id):
         account_id,
         extra_item,
     )
+
+    persist_current_state()
 
     return redirect(
         f"/conta/{account_id}"
