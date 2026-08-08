@@ -1556,6 +1556,8 @@ def update_status():
         # libera mesa vinculada a esse pedido, se houver
         liberar_mesa_do_pedido(pid)
 
+        persist_current_state()
+
         return redirect("/")
 
         # VOLTAR PRONTO PARA EM PREPARAÇÃO
@@ -1599,6 +1601,8 @@ def update_status():
         o["last_ready_desc"] = ""
         o["status"] = "Em preparação"
 
+        persist_current_state()
+
         return redirect("/")
     #  commit do NOVO quando marcar pronto
     if new_status == "Pronto":
@@ -1620,6 +1624,9 @@ def update_status():
             o["desc"] = o.get("desc_done", "")
 
     o["status"] = new_status
+
+    persist_current_state()
+    
     return redirect("/")
 
 
@@ -1676,6 +1683,9 @@ def select_mesa():
 
     if not order_id:
         accounts[acc_mesa]["status"] = "Aberta"
+
+        persist_current_state()
+
         return redirect(
             f"/conta/{acc_mesa}"
         )
@@ -1703,8 +1713,6 @@ def select_mesa():
             )
         )
 
-    accounts[acc_mesa]["status"] = "Aberta"
-
     move_order_to_account(
         order_id,
         acc_mesa,
@@ -1731,13 +1739,22 @@ def select_mesa():
 
     order["mesa_label"] = mesa
     order["direct_label"] = None
-    order["conta_status"] = "Aberta"
+
+    refresh_account_status(
+        acc_mesa
+    )
+
+    order["conta_status"] = accounts[
+        acc_mesa
+    ]["status"]
+
+    persist_current_state()
 
     return redirect("/pedidos")
 
 
 
-
+# rota possivelmente legada da interface antiga
 @app.route("/set_direct/<int:order_id>", methods=["POST"])
 def set_direct(order_id):
     kind = request.form.get("kind", "").strip().lower()
@@ -1752,12 +1769,13 @@ def set_direct(order_id):
     ensure_account(acc_id)
 
     old_acc = o.get("account_id")
+
+    if old_acc == acc_id:
+        return redirect("/")
+    
     old_items = []
     if old_acc and old_acc in accounts:
         old_items = list(accounts[old_acc].get("items", []))
-
-    # reabrir se estava fechada
-    accounts[acc_id]["status"] = "Aberta"
 
     move_order_to_account(order_id, acc_id)
 
@@ -1774,7 +1792,11 @@ def set_direct(order_id):
 
     o["mesa_label"] = None
     o["direct_label"] = "Balcão" if kind == "balcao" else "Delivery"
-    o["conta_status"] = "Aberta"
+
+    refresh_account_status(acc_id)
+
+    o["conta_status"] = accounts[acc_id]["status"]
+    persist_current_state()
 
     return redirect("/")
 
@@ -2036,6 +2058,8 @@ def conta_add_prato(account_id):
         "order_id": target_order["id"],
     })
 
+    persist_current_state()
+
     return redirect(f"/conta/{account_id}")
 
 
@@ -2094,6 +2118,9 @@ def conta_delete_item(account_id, item_id):
     refresh_account_status(
         account_id
     )  
+
+    persist_current_state()
+
     return redirect(f"/conta/{account_id}")
 
 
@@ -2141,6 +2168,8 @@ def fechar_conta(account_id):
         account_id
     )
 
+    persist_current_state()
+
     return redirect(
         f"/conta/{account_id}"
     )
@@ -2174,6 +2203,8 @@ def liberar_mesa(account_id):
         account_id
     )
 
+    persist_current_state()
+    
     return redirect(
         "/pedidos"
     )
@@ -2204,6 +2235,8 @@ def abrir_conta(account_id):
         refresh_account_status(
             account_id
         )
+
+        persist_current_state()
 
         return redirect(
             f"/conta/{account_id}"
@@ -2250,6 +2283,8 @@ def abrir_conta(account_id):
     refresh_account_status(
         account_id
     )
+
+    persist_current_state()
 
     return redirect(
         f"/conta/{account_id}"
