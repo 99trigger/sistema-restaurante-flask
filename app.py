@@ -10,7 +10,13 @@ from flask import (
 import os
 import json
 
-from persistence import load_state, save_state
+from persistence import(
+    load_state,
+    save_state,
+    record_payment,
+    mark_payment_reopened,
+    get_max_payment_batch,
+)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -323,17 +329,26 @@ def next_payment_batch(
         account_id
     )
 
-    batches = [
+    item_batches = [
         int(item.get("payment_batch", 0))
         for item in account["items"]
         if item.get("payment_batch")
     ]
 
-    return (
-        max(batches) + 1
-        if batches
-        else 1
+    history_batch = get_max_payment_batch(
+        account_id
     )
+
+    max_item_batch = (
+        max(item_batches)
+        if item_batches
+        else 0
+    )
+
+    return max(
+        max_item_batch,
+        history_batch,
+    ) + 1
 
 
 def refresh_account_status(
@@ -1399,7 +1414,7 @@ def index():
 
 
 
-@app.route("/add", methods=["POST"]) #legado
+@app.route("/add", methods=["POST"]) # legado
 def add():
     global next_id
     import json
@@ -2166,6 +2181,12 @@ def fechar_conta(account_id):
             payment_batch
         )
 
+    record_payment(
+    account_id,
+    payment_batch,
+    pending_items,
+    )    
+
     refresh_account_status(
         account_id
     )
@@ -2270,6 +2291,11 @@ def abrir_conta(account_id):
                 )
             ) == last_batch
         ]
+
+        mark_payment_reopened(
+            account_id,
+            last_batch,
+        )    
 
     else:
         # Compatibilidade com itens antigos.
