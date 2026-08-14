@@ -1,11 +1,17 @@
 import json
 import os
 import sqlite3
+import shutil
 from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 DB_PATH = os.path.join(BASE_DIR, "restaurante.db")
+
+BACKUP_DIR = os.path.join(
+    BASE_DIR,
+    "backups"
+)
 
 def get_connection():
     connection = sqlite3.connect(DB_PATH)
@@ -47,6 +53,69 @@ def init_db():
             )
             """
         )        
+
+def backup_database():
+    init_db()
+
+    os.makedirs(
+        BACKUP_DIR,
+        exist_ok=True,
+    )
+
+    timestamp = (
+        datetime.now()
+        .astimezone()
+        .strftime(
+            "%Y-%m-%d_%H-%M-%S"
+        )
+    )
+
+    backup_path = os.path.join(
+        BACKUP_DIR,
+        f"restaurante_{timestamp}.db",
+    )
+
+    with get_connection() as source:
+        with sqlite3.connect(
+            backup_path
+        ) as destination:
+            source.backup(
+                destination
+            )
+
+    return backup_path       
+
+def backup_database_once_per_day():
+    os.makedirs(
+        BACKUP_DIR,
+        exist_ok=True,
+    )
+
+    today = (
+        datetime.now()
+        .astimezone()
+        .strftime("%Y-%m-%d")
+    )
+
+    backup_prefix = (
+        f"restaurante_{today}_"
+    )
+
+    existing_backups = [
+        filename
+        for filename in os.listdir(
+            BACKUP_DIR
+        )
+        if filename.startswith(
+            backup_prefix
+        )
+        and filename.endswith(".db")
+    ]
+
+    if existing_backups:
+        return None
+
+    return backup_database()
 
 
 

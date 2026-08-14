@@ -27,6 +27,7 @@ from persistence import(
     get_daily_revenue_by_month,
     get_daily_paid_order_count,
     get_monthly_paid_order_count,
+    backup_database_once_per_day
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -67,6 +68,8 @@ if saved_state is not None:
     next_id = saved_state["next_id"]
     next_item_id = saved_state["next_item_id"]
     kitchen_seq = saved_state["kitchen_seq"]
+
+backup_database_once_per_day()
 
 def persist_current_state():
     save_state(
