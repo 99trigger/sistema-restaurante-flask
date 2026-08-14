@@ -1,0 +1,496 @@
+body {
+    margin: 0;
+    padding: 40px;
+    font-family: Arial, sans-serif;
+    background: #f4f5f7;
+    color: #1f2937;
+}
+
+h1 {
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 32px;
+}
+
+p {
+    font-size: 16px;
+}
+
+h3 {
+    margin-top: 32px;
+    font-size: 22px;
+}
+
+div {
+    margin-bottom: 10px;
+    padding: 14px 16px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px
+        rgba(0, 0, 0, 0.06);
+}
+
+.summary-cards {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 28px;
+}
+
+.summary-card {
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px
+        rgba(0, 0, 0, 0.08);
+}
+
+.summary-card span {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: #6b7280;
+}
+
+.summary-card strong {
+    display: block;
+    font-size: 28px;
+    color: #1f2937;
+}
+
+@media (max-width: 850px) {
+    .management-top {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    .dashboard-secondary-grid {
+    grid-template-columns: 1fr;
+}
+}
+
+
+.management-top {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: stretch;
+    margin-top: 28px;
+}
+
+.calendar-card {
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px
+        rgba(0, 0, 0, 0.08);
+}
+
+.calendar-card h2 {
+    margin-top: 0;
+    font-size: 18px;
+}
+
+.summary-cards {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 0;
+}
+
+.calendar-card {
+    padding: 20px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px
+        rgba(0, 0, 0, 0.08);
+}
+
+.calendar-header {
+    display: grid;
+    grid-template-columns: 36px 1fr 36px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.calendar-header strong {
+    text-align: center;
+    font-size: 17px;
+    color: #1f2937;
+}
+
+.calendar-nav {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 26px;
+    color: #374151;
+    cursor: pointer;
+}
+
+.calendar-nav:hover {
+    background: #f3f4f6;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(7, 1fr);
+    gap: 5px;
+}
+
+.calendar-weekdays {
+    margin-bottom: 8px;
+}
+
+.calendar-weekdays span {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9ca3af;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+}
+
+.calendar-day:hover {
+    background: #f3f4f6;
+}
+
+.calendar-day.selected {
+    background: #172b4d;
+    color: white;
+    font-weight: 700;
+}
+
+.calendar-day.today {
+    outline: 2px solid #172b4d;
+    outline-offset: -2px;
+}
+
+.calendar-day.selected.today {
+    outline-color: white;
+    outline-offset: -4px;
+}
+
+.calendar-empty {
+    aspect-ratio: 1;
+}
+
+.calendar-day {
+    position: relative;
+}
+
+.calendar-day.has-payment::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #172b4d;
+    transform: translateX(-50%);
+}
+
+.calendar-day.selected.has-payment::after {
+    background: white;
+}
+
+.payments-section {
+    margin-top: 28px;
+    padding: 24px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px
+        rgba(0, 0, 0, 0.08);
+}
+
+.payments-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.payments-header span {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.payments-header strong {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.payments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.payment-row {
+    display: grid;
+    grid-template-columns:
+        minmax(140px, 1fr)
+        120px
+        140px
+        110px;
+
+    align-items: center;
+    gap: 16px;
+
+    padding: 14px 16px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.payment-account {
+    font-weight: 600;
+}
+
+.payment-batch {
+    color: #6b7280;
+}
+
+.payment-value {
+    font-weight: 700;
+}
+
+.payment-status {
+    padding: 6px 10px;
+    border-radius: 999px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.payment-status.paid {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.payment-status.reopened {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.payments-empty {
+    padding: 26px;
+    border: 1px dashed #d1d5db;
+    border-radius: 10px;
+
+    text-align: center;
+    color: #6b7280;
+}
+
+.dashboard-section{
+    margin-top: 28px;
+}
+
+.dashboard-header {
+    margin-bottom: 16px;
+
+}
+
+.dashboard-header span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2937;
+}
+.dashboard-header strong{
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+.dashboard-card {
+    min-height: 130px;
+    padding: 22px;
+
+    background: white;
+    border-radius: 14px;
+
+    box-shadow: 0 2px 8px
+      rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-label {
+    display: block;
+    margin-bottom:  14px;
+
+    font-size: 15px;
+    color: #6b7280;
+}
+
+.dashboard-value{
+    display: block;
+
+    font-size: 30px;
+    color: #172b4d;
+
+
+}
+
+.revenue-chart-card {
+    margin-top: 16px;
+    padding: 24px;
+
+    background: white;
+    border-radius: 14px;
+
+    box-shadow: 0 2px 8px
+        rgba(0, 0, 0, 0.08);
+}
+
+.revenue-chart-header span {
+    display: block;
+
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.revenue-chart-header strong {
+    display: block;
+
+    margin-top: 4px;
+
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.revenue-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+
+    height: 220px;
+    margin-top: 30px;
+    padding-top: 20px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.chart-column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+
+    height: 100%;
+    min-width: 34px;
+}
+
+.chart-bar {
+    width: min(44px, 75%);
+    min-height: 4px;
+
+    background: #172b4d;
+    border-radius: 7px 7px 3px 3px;
+
+    transition:
+        height 0.25s ease,
+        opacity 0.2s ease;
+}
+
+.chart-bar:hover {
+    opacity: 0.8;
+}
+
+.chart-value {
+    margin-bottom: 7px;
+
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.chart-label {
+    margin-top: 7px;
+
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.chart-empty {
+    width: 100%;
+    align-self: center;
+
+    text-align: center;
+    color: #6b7280;
+}
+
+.dashboard-secondary-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.dashboard-small-card {
+    padding: 20px;
+
+    background: white;
+    border-radius: 14px;
+
+    box-shadow: 0 2px 8px
+        rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-small-card span {
+    display: block;
+    margin-bottom: 10px;
+
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.dashboard-small-card strong {
+    display: block;
+
+    font-size: 24px;
+    color: #172b4d;
+}
+
+.dashboard-small-card small {
+    display: block;
+    margin-top: 6px;
+
+    color: #6b7280;
+}

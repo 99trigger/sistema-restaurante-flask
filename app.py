@@ -10,12 +10,23 @@ from flask import (
 import os
 import json
 
+from datetime import datetime
+
 from persistence import(
     load_state,
     save_state,
     record_payment,
     mark_payment_reopened,
     get_max_payment_batch,
+    get_payments_by_date,
+    get_daily_revenue,
+    get_payment_dates_by_month,
+    get_monthly_revenue,
+    get_monthly_paid_count,
+    get_monthly_reopened_count,
+    get_daily_revenue_by_month,
+    get_daily_paid_order_count,
+    get_monthly_paid_order_count,
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -185,8 +196,6 @@ EXTRAS = [
 
     
 ]
-
-
 
 
 MESAS = [f"Mesa {i}" for i in range(1, 11)]
@@ -423,10 +432,6 @@ def add_item_to_account(
     refresh_account_status(
         account_id
     )
-
-
-
-
 
 
 def remove_first_matching_line(text: str, target: str):
@@ -1563,12 +1568,76 @@ def update_status():
     if not o:
         return redirect("/")
 
-    #  CANCELAR PEDIDO
-    # Se estava em uma mesa, libera a mesa.
+       # CANCELAR PEDIDO
     if new_status == "Cancelado":
+        account_id = o.get(
+            "account_id"
+        )
+
+        account = (
+            accounts.get(
+                account_id,
+                {}
+            )
+            if account_id
+            else {}
+        )
+
+        account_items = list(
+            account.get(
+                "items",
+                []
+            )
+        )
+
+        linked_order_ids = list(
+            account.get(
+                "orders",
+                []
+            )
+        )
+
+        if len(linked_order_ids) <= 1:
+            order_items = account_items
+
+        else:
+            order_items = [
+                item
+                for item in account_items
+                if item.get("order_id") == pid
+            ]
+
+            unassigned_items = [
+                item
+                for item in account_items
+                if not item.get("order_id")
+            ]
+
+            if (
+                unassigned_items
+                and linked_order_ids
+                and pid == max(linked_order_ids)
+            ):
+                order_items.extend(
+                    unassigned_items
+                )
+
+        has_paid_items = any(
+            item.get(
+                "paid",
+                False
+            )
+            for item in order_items
+        )
+
+        if has_paid_items:
+            return (
+                "Pedido possui pagamento registrado.",
+                409,
+            )
+
         o["status"] = "Cancelado"
 
-        # libera mesa vinculada a esse pedido, se houver
         liberar_mesa_do_pedido(pid)
 
         persist_current_state()
@@ -2317,6 +2386,162 @@ def abrir_conta(account_id):
     return redirect(
         f"/conta/{account_id}"
     )
+
+@app.route("/fechamento")
+def fechamento():
+    date_str = request.args.get(
+    "date",
+    ""
+    
+).strip()
+
+    if not date_str:
+        date_str = (
+        datetime.now()
+        .astimezone()
+        .date()
+        .isoformat()
+    )
+        
+    selected_date = datetime.strptime(
+        date_str,
+        "%Y-%m-%d",
+)
+
+    payment_dates = get_payment_dates_by_month(
+        selected_date.year,
+        selected_date.month,
+)
+
+    payments = get_payments_by_date(
+        date_str
+    )
+
+    revenue = get_daily_revenue(
+        date_str
+    )
+
+    monthly_revenue = get_monthly_revenue(
+        selected_date.year,
+        selected_date.month,
+    )
+
+    monthly_paid_count = get_monthly_paid_count(
+    selected_date.year,
+    selected_date.month,
+)
+    monthly_reopened_count = get_monthly_reopened_count(
+    selected_date.year,
+    selected_date.month,
+)
+    daily_revenue_series = (
+    get_daily_revenue_by_month(
+        selected_date.year,
+        selected_date.month,
+    )
+)
+    revenue_days_count = len(
+    daily_revenue_series
+)
+
+    average_revenue_day = (
+         monthly_revenue
+         / revenue_days_count
+         if revenue_days_count
+         else 0
+)
+
+    best_revenue_day = (
+        max(
+            daily_revenue_series,
+            key=lambda item: item["revenue"],
+         )
+         if daily_revenue_series
+         else None
+)
+
+    daily_order_count = (
+    get_daily_paid_order_count(
+        date_str
+    )
+)
+
+    daily_ticket_average = (
+        revenue / daily_order_count
+        if daily_order_count
+        else 0
+)
+    monthly_order_count = (
+    get_monthly_paid_order_count(
+        selected_date.year,
+        selected_date.month,
+    )
+)
+   
+    paid_count = sum(
+    1
+    for payment in payments
+    if payment["status"] == "Pago"
+)
+    reopened_count = sum(
+    1
+    for payment in payments
+    if payment["status"] == "Reaberto"
+)
+
+    return render_template(
+    "fechamento.html",
+    date=date_str,
+    revenue=revenue,
+    payments=payments,
+    paid_count=paid_count,
+    reopened_count=reopened_count,
+    payment_dates=payment_dates,
+    monthly_revenue=monthly_revenue,
+    monthly_paid_count=monthly_paid_count,
+    monthly_reopened_count=monthly_reopened_count,
+    daily_revenue_series=daily_revenue_series,
+    revenue_days_count=revenue_days_count,
+    average_revenue_day=average_revenue_day,
+    best_revenue_day=best_revenue_day,
+    daily_order_count=daily_order_count,
+    daily_ticket_average=daily_ticket_average,
+    monthly_order_count=monthly_order_count,
+
+)
+
+@app.route("/api/payment-dates")
+def payment_dates_api():
+    year = request.args.get(
+        "year",
+        type=int,
+    )
+
+    month = request.args.get(
+        "month",
+        type=int,
+    )
+
+    if (
+        year is None
+        or month is None
+        or month < 1
+        or month > 12
+    ):
+        return {
+            "payment_dates": []
+        }, 400
+
+    payment_dates = (
+        get_payment_dates_by_month(
+            year,
+            month,
+        )
+    )
+
+    return {
+        "payment_dates": payment_dates
+    }
 
 
 # ---------------- COZINHA (somente visualização) ----------------

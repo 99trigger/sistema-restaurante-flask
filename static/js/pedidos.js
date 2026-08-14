@@ -18,6 +18,11 @@ const statusForms = document.querySelectorAll(
   ".status-form"
 );
 
+const cancelDisabledWrappers =
+    document.querySelectorAll(
+        ".cancel-disabled-wrapper"
+    );
+
 /* tempo de att */
 const VIEW_STATE_KEY =
   "pedidos-view-state";
@@ -27,6 +32,8 @@ const AUTO_REFRESH_DELAY = 3000;
 let activeFilter = "all";
 let autoRefreshTimer = null;
 let statusUpdateInProgress = false;
+let cancelTooltipHovered = false;
+let userInteractionInProgress = false;
 
 
 function saveViewState() {
@@ -138,7 +145,10 @@ function scheduleAutoRefresh() {
         document.visibilityState !==
           "visible" ||
         searchIsBeingEdited ||
-        statusUpdateInProgress
+        statusUpdateInProgress ||
+        cancelTooltipHovered ||
+        userInteractionInProgress
+
       ) {
         scheduleAutoRefresh();
         return;
@@ -151,7 +161,71 @@ function scheduleAutoRefresh() {
   );
 }
 
+cancelDisabledWrappers.forEach(
+    (wrapper) => {
 
+
+        wrapper.addEventListener(
+            "mouseenter",
+            () => {
+                cancelTooltipHovered = true;
+
+                clearTimeout(
+                    autoRefreshTimer
+                );
+            }
+        );
+
+        wrapper.addEventListener(
+            "mouseleave",
+            () => {
+                cancelTooltipHovered = false;
+
+                scheduleAutoRefresh();
+            }
+        );
+
+    }
+);
+const interactiveElements =
+    document.querySelectorAll(
+        "button, a, input, select, textarea"
+    );
+
+interactiveElements.forEach(
+    (element) => {
+
+        element.addEventListener(
+            "pointerdown",
+            () => {
+                userInteractionInProgress = true;
+
+                clearTimeout(
+                    autoRefreshTimer
+                );
+            }
+        );
+
+        element.addEventListener(
+            "pointerup",
+            () => {
+                userInteractionInProgress = false;
+
+                scheduleAutoRefresh();
+            }
+        );
+
+        element.addEventListener(
+            "pointercancel",
+            () => {
+                userInteractionInProgress = false;
+
+                scheduleAutoRefresh();
+            }
+        );
+
+    }
+);
 filterButtons.forEach((button) => {
   button.addEventListener(
     "click",

@@ -361,6 +361,18 @@ button {
   background:var(--danger);
   border:1px solid #984343
 }
+
+.cancel-disabled-wrapper {
+    display: inline-block;
+    cursor: not-allowed;
+}
+
+.cancel-button-disabled {
+    opacity: 0.4;
+    filter: grayscale(0.5);
+    cursor: not-allowed;
+}
+
 .account-actions a {
   background:var(--primary);
   border:1px solid #4f78ab
@@ -577,3 +589,4 @@ button {
   background: rgba(105, 65, 155, 0.30);
   border-color: #8056aa;
 }
+

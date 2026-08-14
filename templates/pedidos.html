@@ -175,18 +175,59 @@
       class="undo-ready-button"
       type="submit"
     >
-      Voltar para preparação
+      Voltar preparação
     </button>
   </form>
 {% endif %}
 
-              {% if pedido["status"] != "Cancelado" %}
-                <form class="status-form" method="post" action="/update_status">
-                  <input type="hidden" name="id" value="{{ pedido['id'] }}">
-                  <input type="hidden" name="status" value="Cancelado">
-                  <button class="cancel-button" type="submit">Cancelar</button>
-                </form>
-              {% endif %}
+ {% if pedido["status"] != "Cancelado" %}
+
+    {% if pedido.get("_paid_total", 0) > 0.001 %}
+
+        <span
+            class="cancel-disabled-wrapper"
+            title="Pedido já pago. Desfaça o pagamento na Conta para cancelar."
+        >
+            <button
+                class="cancel-button cancel-button-disabled"
+                type="button"
+                disabled
+            >
+                Cancelar
+            </button>
+        </span>
+
+    {% else %}
+
+        <form
+            class="status-form"
+            method="post"
+            action="/update_status"
+            data-confirm="ATENÇÃO: cancelar o pedido #{{ pedido['id'] }}? Esta ação é definitiva e o pedido não poderá ser restaurado. Se o cliente mudar de ideia, será necessário criar um novo pedido."
+        >
+            <input
+                type="hidden"
+                name="id"
+                value="{{ pedido['id'] }}"
+            >
+
+            <input
+                type="hidden"
+                name="status"
+                value="Cancelado"
+            >
+
+            <button
+                class="cancel-button"
+                type="submit"
+            >
+                Cancelar
+            </button>
+        </form>
+
+    {% endif %}
+
+{% endif %}
             </div>
             <div class="account-actions">
               {% if pedido.get("account_id") %}<a href="/conta/{{ pedido['account_id'] }}"> Conta </a>{% endif %}

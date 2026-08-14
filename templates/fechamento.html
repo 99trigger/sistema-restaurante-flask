@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Fechamento do dia</title>
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/fechamento.css') }}"
+>
+
+
+
+</head>
+
+<body>
+
+    <h1>Fechamento do dia</h1>
+
+   
+<section class="management-top">
+
+<div
+    class="calendar-card"
+    data-calendar
+    data-selected-date="{{ date }}"
+    data-payment-dates='{{ payment_dates | tojson }}'
+>
+    <div class="calendar-header">
+
+        <button
+            type="button"
+            class="calendar-nav"
+            data-calendar-prev
+            aria-label="Mês anterior"
+        >
+            ‹
+        </button>
+
+        <strong data-calendar-title>
+        </strong>
+
+        <button
+            type="button"
+            class="calendar-nav"
+            data-calendar-next
+            aria-label="Próximo mês"
+        >
+            ›
+        </button>
+
+    </div>
+
+    <div class="calendar-weekdays">
+        <span>Dom</span>
+        <span>Seg</span>
+        <span>Ter</span>
+        <span>Qua</span>
+        <span>Qui</span>
+        <span>Sex</span>
+        <span>Sáb</span>
+    </div>
+
+    <div
+        class="calendar-grid"
+        data-calendar-grid
+    ></div>
+
+</div>
+
+
+    <section class="summary-cards">
+
+        <div class="summary-card">
+            <span>
+                Faturamento do dia
+            </span>
+
+            <strong>
+                R$ {{ "%.2f"|format(revenue) }}
+            </strong>
+        </div>
+
+        <div class="summary-card">
+            <span>
+                Pedidos pagos
+            </span>
+
+            <strong>
+                {{ daily_order_count }} 
+            </strong>
+        </div>
+
+        <div class="summary-card">
+            <span>
+                Ticket médio
+            </span>
+
+            <strong>
+                R$ {{ "%.2f"|format(daily_ticket_average) }}
+            </strong>
+        </div>
+
+    </section>
+
+</section>
+
+<section class="dashboard-section">
+    
+    <div class="dashboard-header">
+        <div>
+            <span>Visão do período</span>
+            <strong>
+                Resumo do mês selecionado
+            </strong>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+
+            <span class="dashboard-label">
+                Faturamento do mês
+            </span>
+
+            <strong class="dashboard-value">
+                R$ {{ "%.2f"|format(monthly_revenue) }}
+            </strong>
+
+        </div>
+
+        <div class="dashboard-card">
+
+            <span class="dashboard-label">
+                 Pedidos pagos no mês
+            </span>
+
+            <strong class="dashboard-value">
+                {{ monthly_paid_count }}
+            </strong>
+
+        </div>
+
+        <div class="dashboard-card">
+    <span class="dashboard-label">
+        Melhor dia do mês
+    </span>
+
+    {% if best_revenue_day %}
+
+        <strong class="dashboard-value">
+            R$ {{ "%.2f"|format(best_revenue_day.revenue) }}
+        </strong>
+
+        <small>
+            {{ best_revenue_day.date }}
+        </small>
+
+    {% else %}
+
+        <strong class="dashboard-value">
+            —
+        </strong>
+
+    {% endif %}
+</div>
+
+    </div>
+
+    <div
+    class="revenue-chart-card"
+    data-revenue-chart
+    data-revenue-series='{{ daily_revenue_series | tojson }}'
+>
+    <div class="revenue-chart-header">
+        <span>
+            Faturamento ao longo do mês
+        </span>
+
+        <strong>
+            Valores por dia
+        </strong>
+    </div>
+
+    <div
+        class="revenue-chart"
+        data-revenue-chart-bars
+    ></div>
+</div>
+
+
+
+</section>
+
+ <section class="payments-section">
+
+    <div class="payments-header">
+        <div>
+            <span>Movimentações do dia</span>
+
+            <strong>
+                {{ date }}
+            </strong>
+        </div>
+    </div>
+
+    {% if payments %}
+
+        <div class="payments-list">
+
+            {% for payment in payments %}
+
+                <div class="payment-row">
+
+                    <div class="payment-account">
+                        {{ payment.account_id }}
+                    </div>
+
+                    <div class="payment-batch">
+                        Lote {{ payment.payment_batch }}
+                    </div>
+
+                    <div class="payment-value">
+                        R$ {{ "%.2f"|format(payment.total) }}
+                    </div>
+
+                    <div
+                        class="
+                            payment-status
+                            {% if payment.status == 'Pago' %}
+                                paid
+                            {% else %}
+                                reopened
+                            {% endif %}
+                        "
+                    >
+                        {{ payment.status }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="payments-empty">
+            Nenhuma movimentação financeira
+            registrada nesta data.
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<script
+    src="{{ url_for('static', filename='js/fechamento.js') }}"
+></script>
+</body>
+</html>
