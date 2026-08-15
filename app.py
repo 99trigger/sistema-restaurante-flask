@@ -100,7 +100,11 @@ DISHES = [
     "Caruru",
     "Moqueca de peixe",
     "Peixe frito",
-    "Bife ao molho"
+    "Bife ao molho",
+    "Carne do sol",
+    "Fritas",
+    "Carne do sol c/ fritas",
+
 ]
 
 PRICES = {
@@ -124,11 +128,15 @@ PRICES = {
     "Moqueca de peixe": 30.0,
     "Peixe frito": 30.0,
     "Bife ao molho": 25.0,
+    "Carne do sol": 45.0,
+    "Fritas": 25.0,
+    "Carne do sol c/ fritas": 55.0,
 }
 
 EXTRAS = [
+
     {"name": "Bala", "price": 0.20},
-    {"name": "Bom-bom Serenata", "price": 3.00},
+    {"name": "Bom-bom", "price": 3.00},
     {"name": "Pé de moça", "price": 2.00},
     {"name": "Paçoca / Nego Bom", "price": 1.00},
     
@@ -196,6 +204,7 @@ EXTRAS = [
     {"name": "RedBull (250ml)", "price": 15.00},
 
     {"name": "Monster (250ml)", "price": 15.00},
+
 
     
 ]
@@ -2577,7 +2586,7 @@ background: #ffffff;
 
   
   .top { display:flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  .numero { font-size: 46px; font-weight: 800; }
+  .numero { font-size: 25px; font-weight: 800; }
   .mesa { font-size: 24px; font-weight: 900; color:#9fb0c7; }
 
   .statusTag {
@@ -2597,12 +2606,12 @@ font-size: 20px;
 margin-top: 12px;
 line-height: 1.25;
 color: #111;
-white-space: pre-line;
 }
  
  .desc-prato {
 font-size: 35px;
 line-height: 1.35;
+white-space: pre-line;
  
 }
 
