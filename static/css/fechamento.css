@@ -494,3 +494,73 @@ div {
 
     color: #6b7280;
 }
+
+.day-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+
+    margin-top: 28px;
+    padding: 24px;
+
+    background: white;
+    border: 1px solid #fecaca;
+    border-radius: 14px;
+
+    box-shadow: 0 2px 8px
+        rgba(0, 0, 0, 0.06);
+}
+
+.day-actions-text span {
+    display: block;
+
+    margin-bottom: 5px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    color: #dc2626;
+}
+
+.day-actions-text strong {
+    display: block;
+
+    font-size: 20px;
+    color: #1f2937;
+}
+
+.day-actions-text p {
+    margin:
+        8px
+        0
+        0;
+
+    max-width: 620px;
+
+    font-size: 14px;
+    line-height: 1.5;
+
+    color: #6b7280;
+}
+
+.close-day-button {
+    flex-shrink: 0;
+
+    padding: 12px 18px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: #dc2626;
+    color: white;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.close-day-button:hover {
+    background: #b91c1c;
+}

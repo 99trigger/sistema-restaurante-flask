@@ -27,7 +27,8 @@ from persistence import(
     get_daily_revenue_by_month,
     get_daily_paid_order_count,
     get_monthly_paid_order_count,
-    backup_database_once_per_day
+    backup_database_once_per_day,
+    backup_database,
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -2397,6 +2398,74 @@ def abrir_conta(account_id):
 
     return redirect(
         f"/conta/{account_id}"
+    )
+
+@app.route(
+    "/encerrar_expediente",
+    methods=["POST"],
+)
+def encerrar_expediente():
+
+    # 1. Não permite encerrar
+    # enquanto ainda há pedido sendo preparado.
+    for order in orders:
+        if order.get("status") == "Em preparação":
+            return (
+                "Não é possível encerrar o expediente: "
+                "há pedidos em preparação.",
+                409,
+            )
+
+    # 2. Procura itens ainda não pagos.
+    # Pedidos cancelados não contam como pendência.
+    for account in accounts.values():
+
+        for item in account.get(
+            "items",
+            [],
+        ):
+            if item.get(
+                "paid",
+                False,
+            ):
+                continue
+
+            order_id = item.get(
+                "order_id"
+            )
+
+            if order_id is not None:
+                order = get_order(
+                    order_id
+                )
+
+                if (
+                    order
+                    and order.get("status")
+                    == "Cancelado"
+                ):
+                    continue
+
+            return (
+                "Não é possível encerrar o expediente: "
+                "há valores ainda não pagos.",
+                409,
+            )
+
+    # 3. Backup imediatamente antes da limpeza.
+    backup_database()
+
+    # 4. Limpa somente a operação.
+    orders.clear()
+    accounts.clear()
+
+    # NÃO resetamos next_id.
+    # NÃO apagamos payments.
+
+    persist_current_state()
+
+    return redirect(
+        "/fechamento"
     )
 
 @app.route("/fechamento")

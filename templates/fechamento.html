@@ -260,10 +260,50 @@
     {% endif %}
 
 </section>
+<section class="day-actions">
 
+    <div class="day-actions-text">
+        <span>
+            Expediente
+        </span>
+
+        <strong>
+            Encerrar operação do dia
+        </strong>
+
+        <p>
+            Remove os pedidos das telas operacionais
+            e libera as mesas.
+            O histórico financeiro permanece salvo.
+        </p>
+    </div>
+
+    <form
+    method="post"
+    action="/encerrar_expediente"
+    onsubmit="
+        return confirm(
+            'Encerrar expediente?\n\n' +
+            'Os pedidos serão removidos das telas operacionais ' +
+            'e as mesas serão liberadas.\n\n' +
+            'O histórico financeiro será preservado.'
+        );
+    "
+>
+    <button
+        type="submit"
+        class="close-day-button"
+    >
+        Encerrar expediente
+    </button>
+</form>
+
+</section>
 
 <script
-    src="{{ url_for('static', filename='js/fechamento.js') }}"
-></script>
+    src="{{ url_for('static', filename='js/fechamento.js') }}"   
+>
+
+</script>
 </body>
 </html>
